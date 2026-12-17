@@ -1,126 +1,259 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#define MAX 100
 
-#define SIZE 10
+struct employee {
+    int emp_no;
+    char name[30], desig[30], dept[30];
+} emp[MAX];
 
-struct part {
-    char part_no[20], name[30];
-    char model_no[20], desc[50];
-    struct part *next[2];
-};
+struct index {
+    int emp_no, position;
+} empindex[MAX];
 
-typedef struct part *NODE;
+int n = 0;
 
-NODE table[2][SIZE];
-
-int hash(char key[]) {
-    unsigned int h = 0;
-    while (*key)
-        h = (h * 31 + *key++) % SIZE;
-    return h;
+int search(int no) {
+    int i;
+    for (i = 0; i < n; i++)
+        if (empindex[i].emp_no == no)
+            return i;
+    return -1;
 }
 
-NODE search(char key[], int type) {
-    NODE p = table[type][hash(key)];
-    while (p != NULL) {
-        if (strcmp(key, type == 0 ? p->part_no : p->model_no) == 0)
-            return p;
-        p = p->next[type];
-    }
-    return NULL;
+void display(int p) {
+    printf("%d\t%s\t%s\t%s\n", emp[p].emp_no, emp[p].name, emp[p].desig, emp[p].dept);
 }
 
 void add() {
-    NODE p = malloc(sizeof(struct part));
-    int i, j;
-    if (p == NULL)
-        return;
-
-    printf("Enter part number\n");
-    scanf("%s", p->part_no);
-    if (search(p->part_no, 0) != NULL) {
-        printf("Part already exists\n");
-        free(p);
+    int no;
+    if (n == MAX) {
+        printf("Record list is full\n");
         return;
     }
-
-    printf("Enter part name\n");
-    scanf(" %[^\n]", p->name);
-
-    printf("Enter model number\n");
-    scanf("%s", p->model_no);
-
-    printf("Enter description\n");
-    scanf(" %[^\n]", p->desc);
-
-    i = hash(p->part_no);
-    j = hash(p->model_no);
-
-    p->next[0] = table[0][i];
-    table[0][i] = p;
-
-    p->next[1] = table[1][j];
-    table[1][j] = p;
-
-    printf("Part added successfully\n");
-}
-
-void display(NODE p) {
-    printf("Part Number: %s\n", p->part_no);
-    printf("Part Name: %s\n", p->name);
-    printf("Model Number: %s\n", p->model_no);
-    printf("Description: %s\n", p->desc);
-}
-
-void delete(NODE p) {
-    NODE *q;
-    int i;
-    for (i = 0; i < 2; i++) {
-        q = &table[i][hash(i == 0 ? p->part_no : p->model_no)];
-        while (*q != p)
-            q = &(*q)->next[i];
-        *q = p->next[i];
+    printf("Enter employee number\n");
+    scanf("%d", &no);
+    if (search(no) != -1) {
+        printf("Employee already exists\n");
+        return;
     }
-    free(p);
-    printf("Part removed successfully\n");
+    emp[n].emp_no = no;
+    printf("Enter name\n");
+    scanf(" %[^\n]", emp[n].name);
+    printf("Enter designation\n");
+    scanf(" %[^\n]", emp[n].desig);
+    printf("Enter department\n");
+    scanf(" %[^\n]", emp[n].dept);
+    empindex[n].emp_no = no;
+    empindex[n].position = n;
+    n++;
+    printf("Employee added successfully\n");
+}
+
+void delete(int k) {
+    int i, p = empindex[k].position;
+    for (i = p; i < n - 1; i++)
+        emp[i] = emp[i + 1];
+    for (i = k; i < n - 1; i++) {
+        empindex[i] = empindex[i + 1];
+        empindex[i].position = i;
+    }
+    n--;
+    printf("Employee removed successfully\n");
+}
+
+void displaydept() {
+    char depart[30];
+    int i, found = 0;
+    printf("Enter department\n");
+    scanf(" %[^\n]", depart);
+    for (i = 0; i < n; i++)
+        if (strcmp(emp[i].dept, depart) == 0) {
+            display(i);
+            found = 1;
+        }
+    if (!found)
+        printf("No employees found\n");
 }
 
 int main() {
-    int ch, type;
-    char key[20];
-    NODE p;
-
+    int ch, no, k, i;
     do {
-        printf("\n1. Add Part\n2. Remove Part");
-        printf("\n3. Search and display part\n4. Exit\n");
+        printf("\n1.Add Employee\n2.Search Employee");
+        printf("\n3.Remove Employee\n4. Display by Department");
+        printf("\n5.Display All\n6.Exit\n");
         printf("Enter choice\n");
         scanf("%d", &ch);
-
         switch (ch) {
             case 1:
                 add();
                 break;
             case 2:
             case 3:
-                printf("1. Part Number\n2. Model Number\n");
-                scanf("%d", &type);
-                printf("Enter number\n");
-                scanf("%s", key);
-                p = search(key, type - 1);
-                if (p == NULL)
-                    printf("Part not found\n");
+                printf("Enter employee number\n");
+                scanf("%d", &no);
+                k = search(no);
+                if (k == -1)
+                    printf("Employee not found\n");
                 else if (ch == 2)
-                    delete(p);
+                    display(empindex[k].position);
                 else
-                    display(p);
+                    delete(k);
                 break;
             case 4:
+                displaydept();
+                break;
+            case 5:
+                if (n == 0)
+                    printf("No employee records\n");
+                for (i = 0; i < n; i++)
+                    display(i);
+                break;
+            case 6:
                 break;
             default:
                 printf("Invalid choice\n");
         }
-    } while (ch != 4);
+    } while (ch != 6);
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include <stdio.h>
+
+#define MAX 10
+
+int graph[MAX][MAX], n;
+char city[MAX][20];
+
+void dfs(int v, int visited[]) {
+    int i;
+    visited[v] = 1;
+    for (i = 0; i < n; i++) {
+        if (graph[v][i] && !visited[i]) {
+            dfs(i, visited);
+        }
+    }
+}
+
+int main() {
+    int i, j, r, a, b, s, e, ch;
+    int visited[MAX];
+
+    do {
+        printf("\n1.Create Graph\n2.Display Graph");
+        printf("\n3.Reachable Cities\n4.Check Connection");
+        printf("\n5.Exit\nEnter choice\n");
+        scanf("%d", &ch);
+
+        switch (ch) {
+            case 1:
+                printf("Enter number of cities\n");
+                scanf("%d", &n);
+                printf("Enter city names\n");
+                for (i = 0; i < n; i++) {
+                    scanf("%s", city[i]);
+                }
+                for (i = 0; i < n; i++) {
+                    for (j = 0; j < n; j++) {
+                        graph[i][j] = 0;
+                    }
+                }
+                printf("Enter number of roads\n");
+                scanf("%d", &r);
+                printf("Enter road using city numbers\n");
+                for (i = 0; i < r; i++) {
+                    scanf("%d%d", &a, &b);
+                    graph[a - 1][b - 1] = 1;
+                    graph[b - 1][a - 1] = 1;
+                }
+                break;
+
+            case 2:
+                printf("Adjacency Matrix:\n");
+                for (i = 0; i < n; i++) {
+                    for (j = 0; j < n; j++) {
+                        printf("%d\t", graph[i][j]);
+                    }
+                    printf("\n");
+                }
+                break;
+
+            case 3:
+                printf("Enter starting city\n");
+                scanf("%d", &s);
+                for (i = 0; i < n; i++) {
+                    visited[i] = 0;
+                }
+                dfs(s - 1, visited);
+                printf("Reachable cities\n");
+                for (i = 0; i < n; i++) {
+                    if (visited[i] && i != s - 1) {
+                        printf("%s\n", city[i]);
+                    }
+                }
+                break;
+
+            case 4:
+                printf("Enter two city numbers\n");
+                scanf("%d%d", &s, &e);
+                for (i = 0; i < n; i++) {
+                    visited[i] = 0;
+                }
+                dfs(s - 1, visited);
+                if (visited[e - 1]) {
+                    printf("Cities are connected\n");
+                } else {
+                    printf("Cities are not connected\n");
+                }
+                break;
+
+            case 5:
+                break;
+
+            default:
+                printf("Invalid choice\n");
+        }
+    } while (ch != 5);
 
     return 0;
 }
